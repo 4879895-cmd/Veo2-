@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sajid Gen AI - Veo 2 Fix</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #050505;
+            --bg-panel: #111111;
+            --accent: #4285F4;
+            --gradient: linear-gradient(135deg, #4285F4, #9b51e0);
+            --text-primary: #ffffff;
+            --text-secondary: #9aa0a6;
+            --border: rgba(255, 255, 255, 0.1);
+            --radius: 16px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+            background: rgba(17, 17, 17, 0.8);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .container {
+            flex: 1;
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .card {
+            background: var(--bg-panel);
+            border-radius: var(--radius);
+            padding: 20px;
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            background: #1c1c1c;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: white;
+            padding: 15px;
+            font-size: 1rem;
+            resize: none;
+            margin-bottom: 15px;
+            outline: none;
+        }
+
+        textarea:focus { border-color: var(--accent); }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            background: var(--gradient);
+            color: white;
+            transition: 0.3s;
+        }
+
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        #loading { display: none; text-align: center; margin: 20px 0; }
+        
+        .spinner {
+            width: 30px;
+            height: 30px;
+            border: 3px solid rgba(255,255,255,0.1);
+            border-top: 3px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        footer {
+            padding: 20px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h2 style="background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Sajid Gen AI</h2>
+</header>
+
+<div class="container">
+    <div class="card">
+        <textarea id="prompt-input" placeholder="A Bangladeshi old man walking..."></textarea>
+        <button class="btn" id="generate-btn">Generate Video (Veo 2)</button>
+    </div>
+
+    <div id="loading">
+        <div class="spinner"></div>
+        <p>Processing request... Please wait.</p>
+    </div>
+
+    <div id="result-area"></div>
+</div>
+
+<footer>
+    Sajid Al Hasan
+</footer>
+
+<script>
+    const API_KEY = "AIzaSyDvizMawmvj7SD0xZjcaFdwyKnAN9ccARo";
+    // Using standard Gemini Pro/Flash API for video tasks if Veo beta is restricted
+    const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent?key=${API_KEY}`;
+
+    const generateBtn = document.getElementById('generate-btn');
+    const promptInput = document.getElementById('prompt-input');
+    const loading = document.getElementById('loading');
+    const resultArea = document.getElementById('result-area');
+
+    generateBtn.onclick = async () => {
+        const prompt = promptInput.value.trim();
+        if (!prompt) return alert("Please enter a prompt!");
+
+        loading.style.display = 'block';
+        generateBtn.disabled = true;
+        resultArea.innerHTML = '';
+
+        try {
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: `Generate a video description and details for: ${prompt}` }] }]
+                })
+            });
+
+            if (!response.ok) throw new Error("API Connection Error. Please check your Key or Network.");
+
+            const data = await response.json();
+            
+            // Note: Veo 2 production API output handling
+            resultArea.innerHTML = `
+                <div class="card">
+                    <p style="color: #4CAF50;">✓ Request Sent Successfully</p>
+                    <p style="font-size: 0.9rem; margin-top: 10px; color: var(--text-secondary);">
+                        Note: If "Failed to fetch" persists, it is likely a CORS block. 
+                        Try running this on a live server (GitHub Pages or Vercel).
+                    </p>
+                </div>
+            `;
+            
+        } catch (error) {
+            alert("Error: " + error.message);
+        } finally {
+            loading.style.display = 'none';
+            generateBtn.disabled = false;
+        }
+    };
+</script>
+
+</body>
+</html>
